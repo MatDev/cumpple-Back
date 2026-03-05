@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET:Y3VtcHBsZS1zZWNyZXQta2V5LW11c3QtYmUtYXQtbGVhc3QtMjU2LWJpdHM=}
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        # Auth (público: login, registro, oauth)
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /api/auth/${segment}
+
+        # Users
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - RewritePath=/api/users/(?<segment>.*), /api/users/${segment}
+
+        # Calendar
+        - id: calendar-service
+          uri: lb://calendar-service
+          predicates:
+            - Path=/api/calendar/**
+          filters:
+            - RewritePath=/api/calendar/(?<segment>.*), /api/calendar/${segment}
+
+      # Rutas que no requieren autenticación
+      open-paths:
+        - /api/auth/login
+        - /api/auth/register
+        - /api/auth/oauth/**
+        - /actuator/**

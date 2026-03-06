@@ -25,4 +25,7 @@ public interface MenstrualCycleRepository extends JpaRepository<MenstrualCycle, 
     Optional<MenstrualCycle> findCurrentByCoupleId(UUID coupleId);
 
     Optional<MenstrualCycle> findByIdAndCoupleId(UUID id, UUID coupleId);
+
+    /** Todos los ciclos ordenados por startDate ASC para calcular intervalos */
+    List<MenstrualCycle> findByCoupleIdOrderByStartDateAsc(UUID coupleId);
 }

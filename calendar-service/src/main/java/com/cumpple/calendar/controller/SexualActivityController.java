@@ -3,6 +3,8 @@ package com.cumpple.calendar.controller;
 import com.cumpple.calendar.dto.SexualActivityRequest;
 import com.cumpple.calendar.dto.SexualActivityResponse;
 import com.cumpple.calendar.service.SexualActivityService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -17,10 +19,12 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/calendar/activities")
 @RequiredArgsConstructor
+@Tag(name = "Actividades Sexuales", description = "Registro de actividades sexuales de la pareja")
 public class SexualActivityController {
 
     private final SexualActivityService sexualActivityService;
 
+    @Operation(summary = "Registrar una actividad sexual")
     @PostMapping
     public ResponseEntity<SexualActivityResponse> create(
             @RequestHeader("X-Couple-Id") String coupleId,
@@ -31,12 +35,14 @@ public class SexualActivityController {
                         UUID.fromString(coupleId), UUID.fromString(userId), request));
     }
 
+    @Operation(summary = "Listar todas las actividades de la pareja")
     @GetMapping
     public ResponseEntity<List<SexualActivityResponse>> findAll(
             @RequestHeader("X-Couple-Id") String coupleId) {
         return ResponseEntity.ok(sexualActivityService.findAll(UUID.fromString(coupleId)));
     }
 
+    @Operation(summary = "Filtrar actividades por rango de fechas")
     @GetMapping("/by-date")
     public ResponseEntity<List<SexualActivityResponse>> findByDateRange(
             @RequestHeader("X-Couple-Id") String coupleId,
@@ -46,6 +52,7 @@ public class SexualActivityController {
                 sexualActivityService.findByDateRange(UUID.fromString(coupleId), from, to));
     }
 
+    @Operation(summary = "Obtener una actividad por ID")
     @GetMapping("/{id}")
     public ResponseEntity<SexualActivityResponse> findById(
             @RequestHeader("X-Couple-Id") String coupleId,
@@ -53,6 +60,7 @@ public class SexualActivityController {
         return ResponseEntity.ok(sexualActivityService.findById(UUID.fromString(coupleId), id));
     }
 
+    @Operation(summary = "Actualizar una actividad sexual")
     @PutMapping("/{id}")
     public ResponseEntity<SexualActivityResponse> update(
             @RequestHeader("X-Couple-Id") String coupleId,
@@ -63,6 +71,7 @@ public class SexualActivityController {
                 UUID.fromString(coupleId), id, UUID.fromString(userId), request));
     }
 
+    @Operation(summary = "Eliminar una actividad sexual")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @RequestHeader("X-Couple-Id") String coupleId,

@@ -32,6 +32,14 @@ spring:
           filters:
             - RewritePath=/api/calendar/(?<segment>.*), /api/calendar/${segment}
 
+        # Todo (lista de tareas por pareja)
+        - id: todo-service
+          uri: lb://todo-service
+          predicates:
+            - Path=/api/todos/**
+          filters:
+            - RewritePath=/api/todos/(?<segment>.*), /api/todos/${segment}
+
       # Rutas que no requieren autenticación
       open-paths:
         - /api/auth/login

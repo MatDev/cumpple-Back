@@ -11,6 +11,7 @@ networks:
 
 volumes:
   postgres-data:
+  todo-uploads:
 
 services:
 
@@ -23,7 +24,7 @@ services:
     environment:
       POSTGRES_USER: cumpple
       POSTGRES_PASSWORD: cumpple123
-      POSTGRES_MULTIPLE_DATABASES: cumpple_auth,cumpple_users,cumpple_calendar
+      POSTGRES_MULTIPLE_DATABASES: cumpple_auth,cumpple_users,cumpple_calendar,cumpple_todos
     ports:
       - "5432:5432"
     volumes:
@@ -151,6 +152,29 @@ services:
     environment:
       DB_USERNAME: cumpple
       DB_PASSWORD: cumpple123
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-service:
+        condition: service_healthy
+    networks:
+      - cumpple-net
+
+  # -------------------------------------------------------
+  # Todo Service (R2) - Lista de tareas por pareja
+  # -------------------------------------------------------
+  todo-service:
+    build:
+      context: .
+      dockerfile: todo-service/Dockerfile
+    container_name: cumpple-todo
+    ports:
+      - "8085:8085"
+    environment:
+      DB_USERNAME: cumpple
+      DB_PASSWORD: cumpple123
+    volumes:
+      - todo-uploads:/app/uploads/todos
     depends_on:
       postgres:
         condition: service_healthy
